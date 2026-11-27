@@ -2,116 +2,287 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Weekly Owner Report</title>
+<meta name="description" content="Free, offline weekly owner report: your register's sales export and your bank's spending export in, one page every Monday out.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f3ecdc'/%3E%3Ccircle cx='26' cy='28' r='18' fill='%23ff48b0' opacity='.9'/%3E%3Crect x='28' y='26' width='26' height='30' fill='%230078bf' opacity='.85'/%3E%3Ctext x='9' y='60' font-family='Arial Black,Arial' font-weight='900' font-size='22' fill='%231b1f3b'%3E12%3C/text%3E%3C/svg%3E">
+<!-- IDENTITY: "Risograph Zine" — two-ink riso look (fluoro pink + blue), misregistration, halftone dots, cut-and-paste panels, zine-cover hero. (11-27 identity rule) -->
 <style>
-:root{--paper:#F7F5F0;--panel:#FFFFFF;--ink:#23272C;--dim:#6E7781;--line:#DDD8CE;
- --acc:#0F4C5C;--accsoft:#0F4C5C14;--warn:#C14B2A;--ok:#2F6B4F;--gold:#8C6D1F;
- --mono:"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
- --sans:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);padding:28px 20px 80px}
-.wrap{max-width:1060px;margin:0 auto}
-h1{font-size:30px;letter-spacing:-.01em}
-h1 small{display:block;font-size:15px;color:var(--dim);font-weight:400;margin-top:4px}
-.privacy{font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:6px 12px;display:inline-block;margin:10px 0 22px}
-.in{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.box h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:8px}
-textarea{width:100%;height:130px;border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.45 var(--mono);resize:vertical;background:#FDFCFA;color:var(--ink)}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
-button{font:600 15px var(--sans);border:0;border-radius:9px;padding:11px 20px;cursor:pointer}
-#go{background:var(--acc);color:#fff}
-#sample{background:var(--accsoft);color:var(--acc)}
-.set{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
-.set label{font-size:13px;color:var(--dim);display:flex;flex-direction:column;gap:4px}
-.set input{width:92px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:14px var(--sans);background:#fff;color:var(--ink)}
-#status{font-size:14px;color:var(--dim);margin-top:10px;min-height:20px}
-.hide{display:none !important}
+:root{
+  --bg:#f3ecdc; --paper:#fbf6ea; --paper-2:#efe6d2; --ink:#1b1f3b; --mute:#4c4f66; --dim:#7a7b8c; --line:#d9cfb9;
+  --pink:#ff48b0; --pink-ink:#c4006a; --blue:#0078bf; --blue-ink:#005b93; --over:#5b2a86;
+  --good:#1f7a4d; --good-bg:#e0f1e6; --bad:#c4006a; --bad-bg:#ffe3f1; --warn:#9a5a00; --warn-bg:#fbeed6;
+  --blend:multiply;
+  --head:"Helvetica Neue","Avenir Next Condensed","Arial Narrow","Roboto Condensed","Liberation Sans Narrow",Arial,sans-serif;
+  --f:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0b1026; --paper:#141a38; --paper-2:#1b2247; --ink:#f3eee2; --mute:#c3c2d6; --dim:#8b8ca8; --line:#2c3462;
+  --pink:#ff5cbc; --pink-ink:#ff8ccf; --blue:#2a9df4; --blue-ink:#7cc4ff; --over:#c79bff;
+  --good:#4fd08e; --good-bg:#10301f; --bad:#ff8ccf; --bad-bg:#3a1230; --warn:#f2b35c; --warn-bg:#33240c;
+  --blend:screen;}}
+:root[data-theme=dark]{
+  --bg:#0b1026; --paper:#141a38; --paper-2:#1b2247; --ink:#f3eee2; --mute:#c3c2d6; --dim:#8b8ca8; --line:#2c3462;
+  --pink:#ff5cbc; --pink-ink:#ff8ccf; --blue:#2a9df4; --blue-ink:#7cc4ff; --over:#c79bff;
+  --good:#4fd08e; --good-bg:#10301f; --bad:#ff8ccf; --bad-bg:#3a1230; --warn:#f2b35c; --warn-bg:#33240c;
+  --blend:screen;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:15.5px/1.55 var(--f);-webkit-font-smoothing:antialiased;background:
+  radial-gradient(color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1.2px) 0 0/5px 5px,var(--bg)}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+.hide{display:none!important}
+/* brand bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:3px solid var(--ink)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.mark{position:relative;width:34px;height:30px;flex:none}
+.mark i{position:absolute;display:block;mix-blend-mode:var(--blend)}
+.mark i:nth-child(1){left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--pink)}
+.mark i:nth-child(2){left:13px;top:8px;width:21px;height:22px;background:var(--blue)}
+.bar b{font:900 17px/1 var(--head);font-stretch:condensed;letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap}
+.pill{font:700 11.5px var(--m);color:var(--good);border:1.5px solid currentColor;padding:4px 9px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.sp{flex:1}
+.lnk{color:var(--mute);text-decoration:none;font:800 13px var(--head);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.lnk:hover{color:var(--pink-ink)}
+.tbtn{appearance:none;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:5px 10px;font:800 13px var(--m);cursor:pointer}
+@media(max-width:680px){.hide-s{display:none}}
+/* hero = zine cover */
+.hero{display:grid;gap:26px;padding:34px 0 22px;align-items:center}
+@media(min-width:920px){.hero{grid-template-columns:1.15fr 1fr}}
+.eyebrow{display:inline-block;font:800 12px var(--m);letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:5px 10px;transform:rotate(-1.5deg)}
+h1{font:900 clamp(40px,7vw,78px)/.9 var(--head);font-stretch:condensed;letter-spacing:-.035em;text-transform:uppercase;margin:16px 0 14px;color:var(--blue);
+  text-shadow:4px 3px 0 color-mix(in srgb,var(--pink) 75%,transparent)}
+h1 span{display:block;color:var(--ink);text-shadow:-3px 2px 0 color-mix(in srgb,var(--pink) 60%,transparent)}
+.sub{font-size:17px;color:var(--mute);max-width:56ch;margin:0}
+.cover{position:relative;overflow:hidden;background:var(--paper);padding:22px 22px 20px;border:2.5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);
+  clip-path:polygon(0 1%,4% 0,18% 1.2%,33% 0,51% .8%,69% 0,86% 1.3%,100% 0,99.4% 22%,100% 48%,99.2% 74%,100% 100%,82% 99%,63% 100%,44% 98.9%,26% 100%,9% 99.1%,0 100%,.8% 76%,0 51%,.7% 25%)}
+.cover:before{content:"";position:absolute;right:-74px;top:48px;width:180px;height:180px;border-radius:50%;z-index:0;
+  background:radial-gradient(var(--pink) 34%,transparent 36%) 0 0/9px 9px;opacity:.6;mix-blend-mode:var(--blend)}
+.cover>*{position:relative;z-index:1}
+.cover .mast{position:relative;z-index:1;display:flex;justify-content:space-between;gap:10px;font:800 11.5px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--ink);padding-bottom:8px}
+.cover .kept{position:relative;margin-top:14px;font:900 12px var(--m);letter-spacing:.16em;text-transform:uppercase;color:var(--pink-ink)}
+.cover .big{position:relative;font:900 clamp(44px,6.4vw,74px)/.95 var(--head);font-stretch:condensed;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;
+  text-shadow:3px 2px 0 color-mix(in srgb,var(--blue) 55%,transparent);overflow-wrap:anywhere}
+.cover .wkl{position:relative;font:700 14px var(--f);color:var(--mute);margin-top:4px}
+.overprint{position:relative;margin-top:16px;display:grid;gap:8px}
+.op{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;font:800 12px var(--m);text-transform:uppercase;letter-spacing:.06em}
+.op .track{position:relative;height:22px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.op .track i{position:absolute;left:0;top:0;bottom:0;mix-blend-mode:var(--blend)}
+.op.sold i{background:var(--pink)} .op.spent i{background:var(--blue)}
+.op .amt{font:800 14px var(--m);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cover .foot{position:relative;margin-top:14px;display:flex;justify-content:space-between;gap:10px;font:700 12px var(--m);color:var(--dim);border-top:2px dashed var(--line);padding-top:8px;flex-wrap:wrap}
+.cover.blank .big{color:var(--dim);text-shadow:none}
+/* intake */
+.panel{position:relative;background:var(--paper);border:2px solid var(--ink)}
+.tape{position:absolute;top:-11px;left:22px;width:84px;height:20px;background:color-mix(in srgb,var(--pink) 45%,transparent);transform:rotate(-4deg);mix-blend-mode:var(--blend)}
+.tape.b{left:auto;right:26px;background:color-mix(in srgb,var(--blue) 40%,transparent);transform:rotate(3deg)}
+.intake{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.intake{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.slot{padding:22px 18px 16px}
+.slot h3{margin:0 0 10px;font:900 19px/1.05 var(--head);font-stretch:condensed;text-transform:uppercase;letter-spacing:-.01em}
+.slot h3 em{font-style:normal;color:var(--pink-ink)}
+.drop{position:relative;display:flex;gap:14px;align-items:center;padding:16px;border:2px dashed var(--ink);background:var(--paper-2);cursor:pointer;transition:background .12s}
+.drop:hover,.drop.over{background:color-mix(in srgb,var(--pink) 16%,var(--paper-2))}
+.drop.loaded{border-style:solid;border-color:var(--good)}
+.drop .ico{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:900 15px var(--head);mix-blend-mode:normal}
+.drop strong{display:block;font:800 15px var(--f)}
+.drop .hint{color:var(--mute);font-size:13px}
+.drop .cols{font:12px var(--m);color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.drop .state{font:800 12.5px var(--m);color:var(--good);margin-top:3px}
+.drop .state:empty{display:none}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+details.paste{margin-top:10px}
+details.paste summary{cursor:pointer;font:800 12.5px var(--m);color:var(--blue-ink);text-transform:uppercase;letter-spacing:.06em}
+textarea{width:100%;height:120px;margin-top:8px;border:2px solid var(--ink);padding:10px;font:12.5px/1.45 var(--m);resize:vertical;background:var(--paper);color:var(--ink);border-radius:0}
+.controls{margin-top:20px;padding:16px 18px;display:grid;gap:14px}
+.dials{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:820px){.dials{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dial label{display:block;font:800 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.dial input{width:100%;border:2px solid var(--ink);padding:8px 10px;font:800 17px var(--head);background:var(--paper);color:var(--ink);border-radius:0}
+.dial input:focus{outline:3px solid var(--pink);outline-offset:1px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{appearance:none;border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:11px 18px;font:900 15px var(--head);font-stretch:condensed;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.pink{background:var(--pink);color:#1b0010}
+.btn.blue{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:2px 2px 0 var(--ink)}
+#status{font:700 13px var(--m);color:var(--mute)}
 /* report */
 #report{margin-top:30px}
-.banner{border-radius:12px;padding:14px 18px;font-weight:700;font-size:17px;margin-bottom:18px}
-.banner.bad{background:#C14B2A;color:#fff}
-.banner.warn{background:#8C6D1F22;color:#5d470f;border:1px solid #8C6D1F55}
-.wk{font-size:22px;font-weight:700}
-.wk small{color:var(--dim);font-weight:400;font-size:14px;margin-left:10px}
-#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 22px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.tile .k{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:700}
-.tile .v{font-size:27px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
-.tile .s{font-size:12.5px;color:var(--dim);margin-top:4px}
-.tile.out .v{color:var(--warn)} .tile.net .v{color:var(--ok)}
-#monday{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:16px 20px;margin-bottom:22px}
-#monday h3{font-size:15px;margin-bottom:8px}
-#monday li{margin:7px 0 7px 18px;font-size:15px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.banner{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:2.5px solid var(--ink);margin-bottom:18px;font:800 16px/1.35 var(--f)}
+.banner .ic{flex:none;font:900 26px/1 var(--head);padding:4px 10px;background:var(--ink);color:var(--paper)}
+.banner.bad{background:var(--bad-bg);color:var(--bad);box-shadow:6px 6px 0 var(--pink)}
+.banner.good{background:var(--good-bg);color:var(--good);box-shadow:6px 6px 0 var(--blue)}
+.banner .t{display:block;font:900 20px/1.05 var(--head);font-stretch:condensed;text-transform:uppercase;letter-spacing:-.005em}
+.banner small{display:block;font:600 14px/1.45 var(--f);color:var(--mute);margin-top:3px}
+.issue{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:6px 0 14px}
+.wk{font:900 clamp(26px,3.6vw,38px)/1 var(--head);font-stretch:condensed;text-transform:uppercase;letter-spacing:-.02em}
+.prov{font:900 12px var(--m);letter-spacing:.1em;background:var(--warn);color:#fff;padding:3px 9px;transform:rotate(-2deg)}
+#wtd{font:700 13.5px var(--m);color:var(--mute)}
+#tiles{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 22px}
+@media(min-width:920px){#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;background:var(--paper);border:2px solid var(--ink);padding:14px 16px 13px;min-width:0;overflow:hidden}
+.tile:after{content:"";position:absolute;right:-18px;bottom:-18px;width:70px;height:70px;border-radius:50%;background:radial-gradient(var(--c,var(--blue)) 32%,transparent 34%) 0 0/7px 7px;opacity:.55}
+.tile .k{position:relative;font:900 13px var(--head);font-stretch:condensed;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.tile .v{position:relative;font:900 clamp(24px,3vw,32px)/1.05 var(--head);font-stretch:condensed;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{position:relative;font-size:12.5px;color:var(--mute);margin-top:4px}
+.tile.sold{--c:var(--pink)} .tile.out{--c:var(--blue)} .tile.net{--c:var(--over)} .tile.ref{--c:var(--pink)}
+.tile.out .v{color:var(--blue-ink)} .tile.net .v{color:var(--good)}
+#monday{position:relative;background:var(--paper);border:2.5px solid var(--ink);padding:20px 20px 16px 20px;margin-bottom:24px;transform:rotate(-.3deg)}
+#monday h3{margin:0 0 6px;font:900 24px/1 var(--head);font-stretch:condensed;text-transform:uppercase;letter-spacing:-.01em;color:var(--pink-ink)}
+#monday ol{margin:0;padding:0;list-style:none;counter-reset:m;display:grid;gap:10px}
+#monday li{counter-increment:m;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;font-size:15.5px}
+#monday li:before{content:counter(m);font:900 40px/1 var(--head);color:var(--blue);text-shadow:3px 2px 0 color-mix(in srgb,var(--pink) 65%,transparent)}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:920px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sec{position:relative;background:var(--paper);border:2px solid var(--ink);padding:16px 16px 12px;margin-bottom:18px;min-width:0}
+.sec h3{margin:0 0 10px;font:900 21px/1.05 var(--head);font-stretch:condensed;text-transform:uppercase;letter-spacing:-.01em}
+.sec h3 .note{display:block;font:600 12.5px/1.4 var(--m);text-transform:none;letter-spacing:0;color:var(--mute);margin-top:4px}
+.tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
-th{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);text-align:left;padding:5px 8px;border-bottom:2px solid var(--line)}
-td{padding:6.5px 8px;border-top:1px solid #ECE8DF;font-variant-numeric:tabular-nums}
-td.n,th.n{text-align:right}
-.pct-up{color:var(--ok);font-weight:700} .pct-dn{color:var(--warn);font-weight:700}
-.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}
-.sec h3{font-size:15px;margin-bottom:10px}
-.sec h3 .note{font-weight:400;color:var(--dim);font-size:13px;margin-left:8px}
-.dup{background:#C14B2A12;border:1px solid #C14B2A44;border-radius:10px;padding:10px 14px;margin:8px 0;font-size:14.5px}
-.dup b{color:var(--warn)}
+th{text-align:left;font:800 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 8px;border-bottom:2.5px solid var(--ink);white-space:nowrap}
+td{padding:7px 8px;border-top:1px dashed var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-family:var(--m);font-size:13.5px}
+tbody tr:hover td{background:color-mix(in srgb,var(--pink) 9%,transparent)}
+.catbar{display:block;height:8px;margin-top:4px;background:radial-gradient(var(--blue) 40%,transparent 42%) 0 0/5px 5px;mix-blend-mode:var(--blend)}
+.catbar.unc{background:radial-gradient(var(--pink) 40%,transparent 42%) 0 0/5px 5px}
+.pct-up{color:var(--good);font-weight:800} .pct-dn{color:var(--bad);font-weight:800}
+.dup{position:relative;background:var(--bad-bg);border:2px solid var(--bad);padding:10px 50px 10px 16px;margin:8px 0;font-size:14.5px}
+.dup b{color:var(--bad)}
+.dup:before{content:"2×";position:absolute;right:10px;top:6px;font:900 22px var(--head);color:color-mix(in srgb,var(--pink) 50%,transparent)}
 #refusedT td{font-size:13.5px}
-#recon{font:13.5px/1.7 var(--mono);color:var(--ink)}
-#recon .ok{color:var(--ok);font-weight:700} #recon .bad{color:var(--warn);font-weight:700}
-.prov{display:inline-block;background:#8C6D1F22;color:#5d470f;font-size:12px;font-weight:700;border-radius:7px;padding:2px 9px;vertical-align:3px;margin-left:8px}
-footer{margin-top:34px;font-size:12.5px;color:var(--dim)}
-@media (max-width:900px){.in,.grid2{grid-template-columns:1fr}#tiles{grid-template-columns:1fr 1fr}}
-</style></head><body><div class="wrap">
-<h1>The Weekly Owner Report<small>One page every Monday: what sold, what it cost, where the cash went — from the two exports you already have.</small></h1>
-<div class="privacy">Everything runs in this file, in your browser. Nothing is uploaded anywhere.</div>
-<div class="in">
-  <div class="box"><h3>1 · Sales export (from your register / POS)</h3>
-    <textarea id="salesIn" placeholder="date,order_id,item,category,qty,unit_price,line_total,status&#10;2026-09-28,SO-41882,Potting Soil 20 qt,Soil &amp; Mulch,2,8.50,17.00,PAID"></textarea></div>
-  <div class="box"><h3>2 · Spending export (from your bank / card)</h3>
-    <textarea id="expIn" placeholder="date,description,vendor,amount,category&#10;2026-10-01,FERNLINE PROPERTIES LLC RENT,Fernline Properties,2400.00,Rent"></textarea></div>
-</div>
-<div class="set">
-  <label>Baseline weeks (the average)<input id="s_base" type="number" min="2" max="8" value="4"></label>
-  <label>Big-mover threshold %<input id="s_mover" type="number" min="5" max="90" value="25"></label>
-  <label>Duplicate-charge window, days<input id="s_dup" type="number" min="1" max="14" value="3"></label>
-  <label>Products listed (top N)<input id="s_top" type="number" min="3" max="15" value="5"></label>
-</div>
-<div class="row">
-  <button id="go">Build the report</button>
-  <button id="sample">Load the sample business</button>
-  <span id="status"></span>
-</div>
+#refNone{font:600 14px var(--m);color:var(--mute)}
+.audit{display:flex;flex-wrap:wrap;gap:8px}
+.audit li{list-style:none}
+.chk{display:inline-flex;gap:8px;align-items:center;font:800 12.5px var(--m);border:2px solid currentColor;padding:6px 10px}
+.chk.ok{color:var(--good);background:var(--good-bg)} .chk.no{color:var(--bad);background:var(--bad-bg)}
+#recon{font:13px/1.75 var(--m);color:var(--ink);margin-top:10px;overflow-wrap:anywhere}
+#recon .ok{color:var(--good);font-weight:800} #recon .bad{color:var(--bad);font-weight:800}
+.mv{display:inline-block;height:9px;vertical-align:middle;margin-right:6px}
+.mv.up{background:var(--pink)} .mv.dn{background:var(--blue)}
+.empty{margin-top:26px;padding:36px 18px;text-align:center;border:2.5px dashed var(--ink);background:var(--paper);font:700 14px var(--m);color:var(--mute)}
+.empty b{display:block;font:900 26px/1 var(--head);font-stretch:condensed;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+footer{margin-top:40px;padding:22px 0 50px;border-top:3px solid var(--ink);font:600 12.5px/1.7 var(--m);color:var(--mute);display:grid;gap:4px}
+footer a{color:var(--ink)}
+.fade{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translate(-3px,2px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.bar,.intake,.controls,.empty,footer a,.tbtn{display:none!important}
+  body{background:#fff;color:#000}.cover{box-shadow:none;clip-path:none}.hero .sub{display:none}#monday{transform:none}
+  .sec,.tile,.cover,#monday{break-inside:avoid}}
+@media(max-width:560px){.cover{box-shadow:5px 5px 0 var(--ink)}.op{grid-template-columns:52px 1fr}.op .amt{grid-column:2;font-size:13px}}
+</style></head>
+<body>
+<header class="bar"><div class="wrap">
+  <span class="mark" aria-hidden="true"><i></i><i></i></span>
+  <b>The Weekly Owner Report</b><span class="pill hide-s">● runs offline · files stay on your computer</span>
+  <span class="sp"></span>
+  <a class="lnk hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+  <button class="tbtn" id="theme" aria-label="Toggle dark mode">◐</button>
+</div></header>
 
-<div id="report" class="hide">
-  <div id="banner" class="banner bad hide">DO NOT TRUST THIS REPORT</div>
-  <div class="wk"><span id="wkLabel"></span><span id="prov" class="prov hide">PROVISIONAL</span><small id="wtd"></small></div>
-  <div id="tiles">
-    <div class="tile"><div class="k">Sold</div><div class="v" id="t_rev"></div><div class="s" id="t_rev_s"></div></div>
-    <div class="tile out"><div class="k">Spent</div><div class="v" id="t_out"></div><div class="s" id="t_out_s"></div></div>
-    <div class="tile net"><div class="k">Kept</div><div class="v" id="t_net"></div><div class="s">sold minus spent, this week</div></div>
-    <div class="tile"><div class="k">Refunds · voids</div><div class="v" id="t_ref"></div><div class="s" id="t_ref_s"></div></div>
-  </div>
-  <div id="monday"><h3>Three things to look at this Monday</h3><ol id="mondayList"></ol></div>
-  <div class="grid2">
-    <div class="sec"><h3>What sold <span class="note" id="topNote"></span></h3>
-      <table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Revenue</th><th class="n">Weekly avg</th><th class="n">vs avg</th></tr></thead><tbody id="topT"></tbody></table>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Build It With AI · Episode 12 · free tool</span>
+      <h1>One page<span>every Monday.</span></h1>
+      <p class="sub">What sold, what it cost, where the cash went — from the two exports you already have: your register's sales export and your bank's spending export. Everything runs in this file, in your browser. Nothing is uploaded anywhere.</p>
     </div>
-    <div class="sec"><h3>Where the cash went</h3>
-      <table><thead><tr><th>Category</th><th class="n">Total</th></tr></thead><tbody id="catT"></tbody></table>
-      <div id="uncWrap" class="hide"><h3 style="margin-top:14px">Uncategorized, by vendor <span class="note">name these — they're invisible to every report until you do</span></h3>
-      <table><thead><tr><th>Date</th><th>Vendor</th><th class="n">Amount</th></tr></thead><tbody id="uncT"></tbody></table></div>
+    <div class="cover blank" id="cover" aria-live="polite">
+      <div class="mast"><span>The Weekly Owner Report</span><span id="cv_issue">Issue No. —</span></div>
+      <div class="kept">Kept this week</div>
+      <div class="big" id="cv_kept">$ — — —</div>
+      <div class="wkl" id="cv_week">Not printed yet — load the two exports.</div>
+      <div class="overprint">
+        <div class="op sold"><span>Sold</span><span class="track"><i id="cv_soldbar" style="width:0%"></i></span><span class="amt" id="cv_sold">—</span></div>
+        <div class="op spent"><span>Spent</span><span class="track"><i id="cv_spentbar" style="width:0%"></i></span><span class="amt" id="cv_spent">—</span></div>
+      </div>
+      <div class="foot"><span id="cv_rows">— rows read</span><span id="cv_trust">self-audit: waiting</span></div>
+    </div>
+  </section>
+
+  <div class="intake">
+    <div class="panel slot"><span class="tape" aria-hidden="true"></span>
+      <h3>1 · Sales export <em>(register / POS)</em></h3>
+      <label class="drop" id="dropSales"><input type="file" id="fileSales" accept=".csv,text/csv,text/plain" aria-label="Choose your sales export CSV">
+        <span class="ico" aria-hidden="true">$</span>
+        <span><strong>Drop the sales CSV here</strong><span class="hint">or tap to choose</span>
+        <div class="cols">date, order_id, item, category, qty, unit_price, line_total, status</div><div class="state" id="stateSales"></div></span></label>
+      <details class="paste"><summary>…or paste it</summary>
+        <textarea id="salesIn" aria-label="Sales export text" placeholder="date,order_id,item,category,qty,unit_price,line_total,status&#10;2026-09-28,SO-41882,Potting Soil 20 qt,Soil &amp; Mulch,2,8.50,17.00,PAID"></textarea></details>
+    </div>
+    <div class="panel slot"><span class="tape b" aria-hidden="true"></span>
+      <h3>2 · Spending export <em>(bank / card)</em></h3>
+      <label class="drop" id="dropExp"><input type="file" id="fileExp" accept=".csv,text/csv,text/plain" aria-label="Choose your spending export CSV">
+        <span class="ico" aria-hidden="true" style="background:var(--pink);color:#1b0010">↘</span>
+        <span><strong>Drop the spending CSV here</strong><span class="hint">or tap to choose</span>
+        <div class="cols">date, description, vendor, amount, category</div><div class="state" id="stateExp"></div></span></label>
+      <details class="paste"><summary>…or paste it</summary>
+        <textarea id="expIn" aria-label="Spending export text" placeholder="date,description,vendor,amount,category&#10;2026-10-01,FERNLINE PROPERTIES LLC RENT,Fernline Properties,2400.00,Rent"></textarea></details>
     </div>
   </div>
-  <div class="sec" id="moversSec"><h3>Movers <span class="note" id="moverNote"></span></h3>
-    <table><thead><tr><th>Item</th><th class="n">This week</th><th class="n">Weekly avg</th><th class="n">Change</th></tr></thead><tbody id="movT"></tbody></table>
+
+  <div class="panel controls">
+    <div class="dials">
+      <div class="dial"><label for="s_base">Baseline weeks (the average)</label><input id="s_base" type="number" min="2" max="8" value="4"></div>
+      <div class="dial"><label for="s_mover">Big-mover threshold %</label><input id="s_mover" type="number" min="5" max="90" value="25"></div>
+      <div class="dial"><label for="s_dup">Duplicate-charge window, days</label><input id="s_dup" type="number" min="1" max="14" value="3"></div>
+      <div class="dial"><label for="s_top">Products listed (top N)</label><input id="s_top" type="number" min="3" max="15" value="5"></div>
+    </div>
+    <div class="acts">
+      <button class="btn pink" id="sample">Try the sample business</button>
+      <button class="btn blue" id="go">Build the report</button>
+      <span class="sp"></span>
+      <button class="btn" id="csv" disabled>Findings CSV</button>
+      <button class="btn" id="print" disabled>Print / PDF</button>
+    </div>
+    <div id="status" role="status">Sample: Fernline Garden Supply · fictional</div>
   </div>
-  <div class="sec" id="dupSec"><h3>Possible duplicate charges</h3><div id="dupList"></div></div>
-  <div class="sec"><h3>Rows this report refused <span class="note">with the line number, so you can fix the export</span></h3>
-    <table id="refusedT"><thead><tr><th>File</th><th class="n">Line</th><th>Why</th></tr></thead><tbody id="refT"></tbody></table>
-    <div id="refNone" class="hide" style="font-size:14px;color:var(--dim)">None — every row was usable.</div>
+
+  <div class="empty fade" id="empty"><b>This week's issue isn't printed yet</b>Drop in both exports, or press “Try the sample business” to print a full report on made-up data.</div>
+
+  <div id="report" class="hide">
+    <div id="banner" class="banner bad hide" role="alert">DO NOT TRUST THIS REPORT</div>
+    <div id="okbanner" class="banner good hide"><span class="ic">✓</span><span><span class="t">The report ties to the cent</span><small id="okwhy"></small></span></div>
+    <div class="issue"><span class="wk" id="wkLabel"></span><span id="prov" class="prov hide">PROVISIONAL</span><span id="wtd"></span></div>
+    <div id="tiles">
+      <div class="tile sold fade"><div class="k">Sold</div><div class="v" id="t_rev"></div><div class="s" id="t_rev_s"></div></div>
+      <div class="tile out fade"><div class="k">Spent</div><div class="v" id="t_out"></div><div class="s" id="t_out_s"></div></div>
+      <div class="tile net fade"><div class="k">Kept</div><div class="v" id="t_net"></div><div class="s">sold minus spent, this week</div></div>
+      <div class="tile ref fade"><div class="k">Refunds · voids</div><div class="v" id="t_ref"></div><div class="s" id="t_ref_s"></div></div>
+    </div>
+    <div id="monday" class="fade"><span class="tape" aria-hidden="true"></span><h3>Three things to look at this Monday</h3><ol id="mondayList"></ol></div>
+    <div class="grid2">
+      <div class="sec fade"><h3>What sold <span class="note" id="topNote"></span></h3>
+        <div class="tbl"><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Revenue</th><th class="n">Weekly avg</th><th class="n">vs avg</th></tr></thead><tbody id="topT"></tbody></table></div>
+      </div>
+      <div class="sec fade"><h3>Where the cash went <span class="note">every bank row lands in a bucket — Uncategorized included</span></h3>
+        <div class="tbl"><table><thead><tr><th>Category</th><th class="n">Total</th></tr></thead><tbody id="catT"></tbody></table></div>
+        <div id="uncWrap" class="hide"><h3 style="margin-top:16px">Uncategorized, by vendor <span class="note">name these — they're invisible to every report until you do</span></h3>
+        <div class="tbl"><table><thead><tr><th>Date</th><th>Vendor</th><th class="n">Amount</th></tr></thead><tbody id="uncT"></tbody></table></div></div>
+      </div>
+    </div>
+    <div class="sec fade" id="moversSec"><h3>Movers <span class="note" id="moverNote"></span></h3>
+      <div class="tbl"><table><thead><tr><th>Item</th><th class="n">This week</th><th class="n">Weekly avg</th><th class="n">Change</th></tr></thead><tbody id="movT"></tbody></table></div>
+    </div>
+    <div class="sec fade" id="dupSec"><h3>Possible duplicate charges</h3><div id="dupList"></div></div>
+    <div class="grid2">
+      <div class="sec fade"><h3>Rows this report refused <span class="note">with the line number, so you can fix the export</span></h3>
+        <div class="tbl"><table id="refusedT"><thead><tr><th>File</th><th class="n">Line</th><th>Why</th></tr></thead><tbody id="refT"></tbody></table></div>
+        <div id="refNone" class="hide">None — every row was usable.</div>
+      </div>
+      <div class="sec fade"><h3>Does this report trust itself?</h3><ul class="audit" id="audit" style="margin:0;padding:0"></ul><div id="recon"></div></div>
+    </div>
   </div>
-  <div class="sec"><h3>Does this report trust itself?</h3><div id="recon"></div></div>
-</div>
-<footer>The Weekly Owner Report · a single-file tool from <b>Build It With AI</b>, Episode 12. Sample business (Fernline Garden Supply) is fictional.</footer>
-</div>
+
+  <footer>
+    <div>The Weekly Owner Report · a single-file tool from <a href="https://www.youtube.com/@jonathangatz" target="_blank" rel="noopener">Build It With AI</a>, Episode 12. It reads your exports and changes nothing. Not accounting advice.</div>
+    <div>Sample business (Fernline Garden Supply) is fictional. · <a href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">all the free tools</a></div>
+  </footer>
+</main>
 <script>
 /* The Weekly Owner Report — final engine (shipped).
    window.WR.analyze(salesCsv, expensesCsv, settings) -> report object.
@@ -320,6 +491,7 @@ footer{margin-top:34px;font-size:12.5px;color:var(--dim)}
 <script>
 const $ = id => document.getElementById(id);
 const money = x => (x < 0 ? "-$" : "$") + Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function pctCell(p) {
   if (p === null) return "<td class='n'>new</td>";
   const cls = p > 0 ? "pct-up" : (p < 0 ? "pct-dn" : "");
@@ -328,21 +500,34 @@ function pctCell(p) {
 function settings() {
   return { baselineWeeks: +$("s_base").value, moverPct: +$("s_mover").value, dupDays: +$("s_dup").value, topN: +$("s_top").value };
 }
+function isoWeek(t) { const d = new Date(t); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day + 3);
+  const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return 1 + Math.round(((d - y) / 864e5 - 3 + ((y.getUTCDay() + 6) % 7)) / 7); }
+function jump() { if (window.innerWidth < 920) { const o = $("report"); if (o && o.scrollIntoView) o.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } }
 let LAST = null;
+function blankCover(msg) {
+  $("cover").classList.add("blank"); $("cv_kept").textContent = "$ — — —"; $("cv_week").textContent = msg;
+  $("cv_sold").textContent = "—"; $("cv_spent").textContent = "—"; $("cv_soldbar").style.width = "0%"; $("cv_spentbar").style.width = "0%";
+  $("cv_issue").textContent = "Issue No. —"; $("cv_rows").textContent = "— rows read"; $("cv_trust").textContent = "self-audit: waiting";
+}
 function run() {
   const sales = $("salesIn").value, exp = $("expIn").value;
-  if (!sales.trim() || !exp.trim()) { $("status").textContent = "Paste both exports (or load the sample business)."; return; }
+  if (!sales.trim() || !exp.trim()) { $("status").textContent = "Drop in (or paste) both exports — or press “Try the sample business”."; window.__done = true; return; }
   const r = window.WR.analyze(sales, exp, settings());
   LAST = r; window.__result = r;
-  if (r.error) { $("status").textContent = "Could not read the files: " + r.error; window.__done = true; return; }
-  $("status").textContent = "";
+  if (r.error) { $("status").textContent = "Could not read the files: " + r.error; blankCover("Could not read the files."); window.__done = true; return; }
+  $("status").textContent = "Report printed · " + r.recon.totalRows.toLocaleString() + " rows read.";
+  $("empty").classList.add("hide");
   $("report").classList.remove("hide");
+  $("csv").disabled = $("print").disabled = false;
   $("banner").classList.toggle("hide", r.recon.trusted);
+  $("okbanner").classList.toggle("hide", !r.recon.trusted);
   if (!r.recon.trusted) {
     const why = !r.recon.rowsTie ? "rows went missing between the file and this page" :
       (!r.recon.revTie || !r.recon.expTie) ? "the totals on this page do not add up to the rows behind them" :
       r.refused.length + " rows (" + r.recon.refusedShare + "%) could not be used — the totals below may be incomplete";
-    $("banner").textContent = "DO NOT TRUST THIS REPORT — " + why + ". Fix the export and run it again.";
+    $("banner").innerHTML = "<span class='ic'>!</span><span><span class='t'>DO NOT TRUST THIS REPORT</span> <small>— " + esc(why) + ". Fix the export and run it again.</small></span>";
+  } else {
+    $("okwhy").textContent = r.recon.kept.toLocaleString() + " rows used + " + r.recon.refused + " refused = " + r.recon.totalRows.toLocaleString() + " in your files; revenue and spending re-add to what's shown.";
   }
   $("wkLabel").textContent = "Week of " + r.week.label;
   $("prov").classList.toggle("hide", !r.provisional);
@@ -355,37 +540,85 @@ function run() {
   $("t_net").textContent = money(r.money.net);
   $("t_ref").textContent = money(r.money.refunds) + " · " + money(r.money.voided);
   $("t_ref_s").textContent = "refunded · voided (voids are never money)";
-  $("mondayList").innerHTML = r.monday.map(m => "<li>" + m + "</li>").join("") || "<li>Nothing unusual this week.</li>";
+  // cover (display only — every figure comes from the engine's result)
+  $("cover").classList.remove("blank");
+  $("cv_issue").textContent = "Issue No. " + isoWeek(r.week.start);
+  $("cv_kept").textContent = money(r.money.net);
+  $("cv_week").textContent = "Week of " + r.week.label + (r.provisional ? " · provisional" : "");
+  const mx = Math.max(Math.abs(r.money.revenue), Math.abs(r.money.cashOut), 0.01);
+  $("cv_sold").textContent = money(r.money.revenue); $("cv_spent").textContent = money(r.money.cashOut);
+  $("cv_soldbar").style.width = (Math.abs(r.money.revenue) / mx * 100) + "%";
+  $("cv_spentbar").style.width = (Math.abs(r.money.cashOut) / mx * 100) + "%";
+  $("cv_rows").textContent = r.recon.totalRows.toLocaleString() + " rows read · " + r.refused.length + " refused";
+  $("cv_trust").textContent = r.recon.trusted ? "self-audit: ties ✓" : "self-audit: DOES NOT TIE ✗";
+  $("mondayList").innerHTML = r.monday.map(m => "<li><span>" + esc(m) + "</span></li>").join("") || "<li><span>Nothing unusual this week.</span></li>";
   $("topNote").textContent = "top " + r.settings.topN + " by revenue, vs a " + r.settings.baselineWeeks + "-week average";
-  $("topT").innerHTML = r.top.map(p => `<tr><td>${p.item}</td><td class='n'>${p.qty}</td><td class='n'>${money(p.revenue)}</td><td class='n'>${money(p.baseline)}</td>${pctCell(p.pct)}</tr>`).join("");
-  $("catT").innerHTML = r.categories.map(c => `<tr><td>${c.name}</td><td class='n'>${money(c.total)}</td></tr>`).join("");
+  $("topT").innerHTML = r.top.map(p => `<tr><td>${esc(p.item)}</td><td class='n'>${p.qty}</td><td class='n'>${money(p.revenue)}</td><td class='n'>${money(p.baseline)}</td>${pctCell(p.pct)}</tr>`).join("");
+  const cmax = Math.max(0.01, ...r.categories.map(c => Math.abs(c.total)));
+  $("catT").innerHTML = r.categories.map(c => `<tr><td>${esc(c.name)}<span class="catbar${c.name === "Uncategorized" ? " unc" : ""}" style="width:${Math.abs(c.total) / cmax * 100}%" aria-hidden="true"></span></td><td class='n'>${money(c.total)}</td></tr>`).join("");
   $("uncWrap").classList.toggle("hide", !r.uncategorized.rows.length);
-  $("uncT").innerHTML = r.uncategorized.rows.map(u => `<tr><td>${u.date}</td><td>${u.ven}</td><td class='n'>${money(u.amt)}</td></tr>`).join("");
+  $("uncT").innerHTML = r.uncategorized.rows.map(u => `<tr><td>${esc(u.date)}</td><td>${esc(u.ven)}</td><td class='n'>${money(u.amt)}</td></tr>`).join("");
   const movers = r.up.slice(0, 6).concat(r.down.slice(0, 6)).concat(r.stopped.slice(0, 4).map(p => Object.assign({}, p, { pct: -100 })));
   const seen = new Set(); const mrows = [];
   for (const p of movers) { if (seen.has(p.item)) continue; seen.add(p.item); mrows.push(p); }
   $("moverNote").textContent = "moved more than " + r.settings.moverPct + "% against their average";
-  $("movT").innerHTML = mrows.map(p => `<tr><td>${p.item}</td><td class='n'>${money(p.revenue)}</td><td class='n'>${money(p.baseline)}</td>${pctCell(p.pct)}</tr>`).join("") || "<tr><td colspan='4' style='color:var(--dim)'>No big movers this week.</td></tr>";
+  $("movT").innerHTML = mrows.map(p => `<tr><td><span class="mv ${p.pct > 0 ? "up" : "dn"}" style="width:${Math.min(60, Math.abs(p.pct || 0) * 0.6)}px" aria-hidden="true"></span>${esc(p.item)}</td><td class='n'>${money(p.revenue)}</td><td class='n'>${money(p.baseline)}</td>${pctCell(p.pct)}</tr>`).join("") || "<tr><td colspan='4' style='color:var(--mute)'>No big movers this week.</td></tr>";
   $("dupSec").classList.toggle("hide", !r.dups.length);
-  $("dupList").innerHTML = r.dups.map(d => `<div class="dup"><b>${d.ven}</b> — ${money(d.amt)} charged on ${d.d1} and again on ${d.d2} (${d.days} day${d.days > 1 ? "s" : ""} apart${d.inWeek ? ", this week" : ""}). Same vendor, same amount — worth a phone call before it clears.</div>`).join("");
-  $("refT").innerHTML = r.refused.slice(0, 50).map(x => `<tr><td>${x.file}</td><td class='n'>${x.line}</td><td>${x.reason}</td></tr>`).join("");
+  $("dupList").innerHTML = r.dups.map(d => `<div class="dup"><b>${esc(d.ven)}</b> — ${money(d.amt)} charged on ${esc(d.d1)} and again on ${esc(d.d2)} (${d.days} day${d.days > 1 ? "s" : ""} apart${d.inWeek ? ", this week" : ""}). Same vendor, same amount — worth a phone call before it clears.</div>`).join("");
+  $("refT").innerHTML = r.refused.slice(0, 50).map(x => `<tr><td>${esc(x.file)}</td><td class='n'>${x.line}</td><td>${esc(x.reason)}</td></tr>`).join("");
   $("refNone").classList.toggle("hide", !!r.refused.length);
   $("refusedT").classList.toggle("hide", !r.refused.length);
   const R = r.recon;
+  const chip = (ok, label) => `<li><span class="chk ${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${label}</span></li>`;
+  $("audit").innerHTML = chip(R.rowsTie, "rows tie") + chip(R.revTie, "revenue ties") + chip(R.expTie, "spending ties") + chip(R.trusted, R.trusted ? "trusted" : "not trusted");
   const tick = ok => ok ? "<span class='ok'>TIES ✓</span>" : "<span class='bad'>DOES NOT TIE ✗</span>";
   $("recon").innerHTML =
-    `rows:     ${R.kept.toLocaleString()} used + ${R.refused} refused = ${R.totalRows.toLocaleString()} in your files   ${tick(R.rowsTie)}<br>` +
-    `revenue:  ${money(R.paidSum)} paid ${R.refundSum < 0 ? "− " + money(-R.refundSum) + " refunds" : ""} = ${money(r.money.revenue)} shown   ${tick(R.revTie)}<br>` +
-    `spending: categories ${money(R.catSum)} = ${money(R.cashOut)} shown   ${tick(R.expTie)}`;
+    `rows: ${R.kept.toLocaleString()} used + ${R.refused} refused = ${R.totalRows.toLocaleString()} in your files ${tick(R.rowsTie)}<br>` +
+    `revenue: ${money(R.paidSum)} paid ${R.refundSum < 0 ? "− " + money(-R.refundSum) + " refunds" : ""} = ${money(r.money.revenue)} shown ${tick(R.revTie)}<br>` +
+    `spending: categories ${money(R.catSum)} = ${money(R.cashOut)} shown ${tick(R.expTie)}`;
   window.__done = true;
 }
-$("go").onclick = () => { window.__done = false; $("status").textContent = "Reading…"; setTimeout(run, 30); };
+function go(scroll) { window.__done = false; $("status").textContent = "Reading…"; setTimeout(() => { run(); if (scroll && LAST && !LAST.error) jump(); }, 30); }
+$("go").onclick = () => go(true);
 $("sample").onclick = () => {
   const d = JSON.parse($("sampledata").textContent);
   $("salesIn").value = d.sales; $("expIn").value = d.expenses;
-  $("status").textContent = "Sample business loaded: Fernline Garden Supply (fictional) — " + d.sales.split("\n").length + " sales rows.";
-  window.__done = false; setTimeout(run, 30);
+  loaded("Sales", "fernline-sales.csv", d.sales); loaded("Exp", "fernline-spending.csv", d.expenses);
+  window.__done = false; $("status").textContent = "Sample business loaded: Fernline Garden Supply (fictional) — " + d.sales.split("\n").length + " sales rows.";
+  setTimeout(() => { run(); if (LAST && !LAST.error) jump(); }, 30);
 };
-["s_base", "s_mover", "s_dup", "s_top"].forEach(id => $(id).addEventListener("change", () => { if (LAST) run(); }));
+function loaded(which, name, text) {
+  $("state" + which).textContent = "✓ " + name + " · " + Math.max(0, text.trim().split(/\r?\n/).length - 1).toLocaleString() + " rows";
+  $("drop" + which).classList.add("loaded");
+}
+function hook(which, area) {
+  const read = f => { const rd = new FileReader(); rd.onload = () => { $(area).value = rd.result; loaded(which, f.name, rd.result);
+    if ($("salesIn").value.trim() && $("expIn").value.trim()) go(true); else $("status").textContent = "Now add the " + (which === "Sales" ? "spending" : "sales") + " export."; }; rd.readAsText(f); };
+  $("file" + which).addEventListener("change", e => { const f = e.target.files[0]; if (f) read(f); });
+  const dz = $("drop" + which);
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) read(f); });
+}
+hook("Sales", "salesIn"); hook("Exp", "expIn");
+["s_base", "s_mover", "s_dup", "s_top"].forEach(id => $(id).addEventListener("change", () => { if (LAST && !$("report").classList.contains("hide")) go(false); }));
+$("csv").onclick = () => {
+  const r = LAST; if (!r || r.error) return;
+  const rows = [["section", "item_or_vendor", "detail", "amount", "vs_avg"]];
+  rows.push(["week", "", r.week.label + (r.provisional ? " (provisional)" : ""), "", ""]);
+  rows.push(["trust", "", r.recon.trusted ? "ties to the cent" : "DO NOT TRUST THIS REPORT", "", ""]);
+  rows.push(["sold", "", r.money.units + " units", money(r.money.revenue), ""], ["spent", "", "", money(r.money.cashOut), ""], ["kept", "", "", money(r.money.net), ""]);
+  r.monday.forEach((m, i) => rows.push(["monday " + (i + 1), "", m, "", ""]));
+  r.top.forEach(p => rows.push(["what sold", p.item, "qty " + p.qty + ", avg " + money(p.baseline), money(p.revenue), p.pct === null ? "new" : p.pct + "%"]));
+  r.categories.forEach(c => rows.push(["cash went", c.name, "", money(c.total), ""]));
+  r.uncategorized.rows.forEach(u => rows.push(["uncategorized", u.ven, u.date + " " + u.desc, money(u.amt), ""]));
+  r.dups.forEach(d => rows.push(["possible duplicate", d.ven, d.d1 + " and " + d.d2 + " (" + d.days + " days apart)", money(d.amt), ""]));
+  r.refused.forEach(x => rows.push(["refused row", x.file, "line " + x.line + ": " + x.reason, "", ""]));
+  const blob = new Blob([rows.map(a => a.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n") + "\n"], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "weekly-owner-report.csv"; document.body.appendChild(a); a.click(); a.remove();
+};
+$("print").onclick = () => window.print();
+$("theme").onclick = () => { const d = document.documentElement;
+  d.dataset.theme = (d.dataset.theme === "dark" || (!d.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches)) ? "light" : "dark"; };
 window.__loaded = true;
 </script></body></html>
