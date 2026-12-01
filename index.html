@@ -174,8 +174,14 @@ footer a{color:var(--ink)}
   body{background:#fff;color:#000}.cover{box-shadow:none;clip-path:none}.hero .sub{display:none}#monday{transform:none}
   .sec,.tile,.cover,#monday{break-inside:avoid}}
 @media(max-width:560px){.cover{box-shadow:5px 5px 0 var(--ink)}.op{grid-template-columns:52px 1fr}.op .amt{grid-column:2;font-size:13px}}
+
+/* phones: the bar hides "More free tools", so a slim strip above the page leads back to all tools (12-01) */
+.allt-strip{display:none}
+@media (max-width:680px){.allt-strip{display:flex;align-items:center;gap:6px;position:relative;z-index:60;padding:10px max(16px,env(safe-area-inset-left,0px));font-size:14px;font-weight:600;line-height:1.2;letter-spacing:normal;text-transform:none;color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}}}}
+@media print{.allt-strip{display:none!important}}
 </style></head>
 <body>
+<a class="allt-strip" href="https://jonathangeorgegatz.github.io/tools/">← All free tools</a>
 <header class="bar"><div class="wrap">
   <span class="mark" aria-hidden="true"><i></i><i></i></span>
   <b>The Weekly Owner Report</b><span class="pill hide-s">● runs offline · files stay on your computer</span>
